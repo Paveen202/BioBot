@@ -25,6 +25,7 @@
     cobblestone:{label:"Cobblestone",emoji:"🧱",side:0x656e6c,top:0x818987,bottom:0x535c5a,swatch:"#818987"},
     brick:{label:"Bricks",emoji:"🧱",side:0x984f42,top:0xb5624e,bottom:0x743c35,swatch:"#b5624e"},
     planks:{label:"Oak planks",emoji:"🪵",side:0xa97c48,top:0xc49a5e,bottom:0x805c37,swatch:"#c49a5e"},
+    wood:{label:"Oak log",emoji:"🪵",side:0x775030,top:0xb1844c,bottom:0x68462d,swatch:"#986a3e"},
     birch:{label:"Birch wood",emoji:"🌳",side:0xd5c28d,top:0xe7d9a9,bottom:0xb19d6a,swatch:"#d5c28d"},
     sand:{label:"Sand",emoji:"🏖️",side:0xc3a96c,top:0xe0ce8b,bottom:0xb59459,swatch:"#e0ce8b"},
     gravel:{label:"Gravel",emoji:"🪨",side:0x898780,top:0xa9a398,bottom:0x706d68,swatch:"#a9a398"},
