@@ -43,7 +43,7 @@
   function makeBlockMaterials(){
     Object.entries(blockTypes).forEach(([type,info])=>{
       const side=new THREE.MeshStandardMaterial({color:info.side,roughness:type==="water" ? .38 : .92,transparent:type==="water",opacity:type==="water" ? .78 : 1,depthWrite:type!=="water"});
-      const top=new THREE.MeshStandardMaterial({color:info.top,roughness:type==="water"?.28:.9,transparent:type==="water",opacity:type==="water" ? .84 : 1,depthWrite:type!=="water"});
+      const top=new THREE.MeshStandardMaterial({color:info.top,roughness:type==="water" ? .28 : .9,transparent:type==="water",opacity:type==="water" ? .84 : 1,depthWrite:type!=="water"});
       const bottom=new THREE.MeshStandardMaterial({color:info.bottom,roughness:.95,transparent:type==="water",opacity:type==="water" ? .78 : 1,depthWrite:type!=="water"});
       materials[type]=[side,side,top,bottom,side,side];
     });
