@@ -3,6 +3,8 @@
   const canvas=document.getElementById("ecoWorldCanvas");
   if(!stage||!canvas)return;
   const paletteNode=document.getElementById("ecoBlockPalette");
+  const categoryNode=document.getElementById("ecoBlockCategories");
+  const categoryNode=document.getElementById("ecoBlockCategories");
   const statusNode=document.getElementById("ecoWorldStatus");
   const loadingNode=document.getElementById("ecoWorldLoading");
   const fallbackNode=document.getElementById("ecoWorldFallback");
@@ -16,8 +18,8 @@
   const activeWorldKey="biobot-wildscape-active-world-v1";
   const legacyStorageKey="biobot-eco-world-v1";
   const goal=12;
-  const limit=32;
-  const maxHeight=32;
+  const limit=128;
+  const maxHeight=64;
   const blockTypes={
     grass:{label:"Grass",emoji:"🌱",side:0x658748,top:0x83b44c,bottom:0x74523a,swatch:"#83b44c"},
     soil:{label:"Soil",emoji:"🟫",side:0x805a3d,top:0x936843,bottom:0x68482f,swatch:"#936843"},
@@ -41,12 +43,133 @@
     mushroom:{label:"Mushroom",emoji:"🍄",side:0x785b45,top:0xb74b40,bottom:0x5d483b,swatch:"#b74b40"},
     pumpkin:{label:"Pumpkin",emoji:"🎃",side:0xd47728,top:0xf39a34,bottom:0xa95425,swatch:"#f39a34"}
   };
+  function hexColor(color){return "#"+color.toString(16).padStart(6,"0");}
+  function registerBlock(id,label,emoji,side,top,bottom,category,options={}){
+    blockTypes[id]={label,emoji,side,top,bottom,swatch:hexColor(top),category,...options};
+  }
+  const groundIds=new Set(["grass","soil","stone","cobblestone","brick","sand","gravel","clay","glass","snow"]);
+  const waterIds=new Set(["water","ice"]);
+  Object.entries(blockTypes).forEach(([id,info])=>{
+    info.category=id==="wood"||id==="planks"||id==="birch"||id==="leaves"?"wood":waterIds.has(id)?"water":groundIds.has(id)?"ground":"nature";
+  });
+
+  const woodFamilies=[
+    {id:"oak",name:"Oak",log:[0x775030,0xb1844c,0x68462d],plank:[0xa97c48,0xc49a5e,0x805c37],leaf:[0x417a43,0x64a34b,0x315f38],sapling:true},
+    {id:"spruce",name:"Spruce",log:[0x65472e,0x9a8055,0x513a29],plank:[0x8d673f,0xb1844d,0x704c32],leaf:[0x315f3c,0x47784a,0x294d35],sapling:true},
+    {id:"birch",name:"Birch",log:[0xd5c28d,0xe7d9a9,0xb19d6a],plank:[0xd8c895,0xe7d7a6,0xb8a574],leaf:[0x66874a,0x87a65e,0x536f3b],sapling:true},
+    {id:"jungle",name:"Jungle",log:[0x775a39,0xae945d,0x60472f],plank:[0x9f7445,0xc2975c,0x805b38],leaf:[0x39814e,0x56a05d,0x2c693f],sapling:true},
+    {id:"acacia",name:"Acacia",log:[0x6f5141,0x9a6650,0x563c32],plank:[0xa65334,0xc56b41,0x82412f],leaf:[0x647c3b,0x8d9a48,0x4a6633],sapling:true},
+    {id:"dark_oak",name:"Dark oak",log:[0x3f3022,0x705535,0x30251c],plank:[0x4b3826,0x6a4d31,0x392a20],leaf:[0x405a32,0x60713c,0x31472a],sapling:true},
+    {id:"mangrove",name:"Mangrove",log:[0x54413b,0x89735b,0x46342e],plank:[0x713b36,0x985348,0x5a302c],leaf:[0x477b4d,0x6b9b58,0x386340],sapling:true,propagule:true},
+    {id:"cherry",name:"Cherry",log:[0x4c3740,0x967b76,0x392932],plank:[0xd39ca1,0xe9b9b5,0xb57c86],leaf:[0x916b91,0xc286a8,0x785779],sapling:true},
+    {id:"pale_oak",name:"Pale oak",log:[0x77644d,0xc3b99e,0x62523f],plank:[0xc9bb9a,0xe0d2af,0xa89577],leaf:[0x727b64,0x9ba17c,0x5f694f],sapling:true},
+    {id:"bamboo",name:"Bamboo",log:[0x779044,0xb8a94b,0x5b7336],plank:[0xc2a94e,0xe0c764,0x987f36],kind:"block"},
+    {id:"crimson",name:"Crimson",log:[0x702e43,0x9d435d,0x562234],plank:[0x842f48,0xa54461,0x642337],kind:"stem"},
+    {id:"warped",name:"Warped",log:[0x176c69,0x2a9b91,0x15514f],plank:[0x287d79,0x48a39a,0x1c5f5d],kind:"stem"}
+  ];
+  function lightenWood(color){
+    const r=Math.min(255,((color>>16)&255)+48),g=Math.min(255,((color>>8)&255)+42),b=Math.min(255,(color&255)+32);
+    return (r<<16)|(g<<8)|b;
+  }
+  woodFamilies.forEach(family=>{
+    const label=family.kind==="stem"?"stem":family.kind==="block"?"block":"log";
+    const cut=family.log.map(lightenWood);
+    registerBlock(family.id+"_"+label,family.name+" "+label,"🪵",family.log[0],family.log[1],family.log[2],"wood");
+    registerBlock(family.id+"_wood",family.name+(family.kind==="stem"?" hyphae":family.kind==="block"?" block":" wood"),"🪵",family.log[0],family.log[0],family.log[0],"wood");
+    registerBlock(family.id+"_stripped_"+label,"Stripped "+family.name.toLowerCase()+" "+label,"🪵",cut[0],cut[1],cut[2],"wood");
+    registerBlock(family.id+"_stripped_wood","Stripped "+family.name.toLowerCase()+" wood","🪵",cut[0],cut[0],cut[0],"wood");
+    registerBlock(family.id+"_planks",family.name+" planks","🪵",family.plank[0],family.plank[1],family.plank[2],"wood");
+    if(family.leaf)registerBlock(family.id+"_leaves",family.name+" leaves","🍃",family.leaf[0],family.leaf[1],family.leaf[2],"wood");
+    if(family.sapling)registerBlock(family.id+(family.propagule?"_propagule":"_sapling"),family.name+(family.propagule?" propagule":" sapling"),"🌱",family.leaf[0],family.leaf[1],family.leaf[2],"nature",{shape:"plant",scale:.58});
+  });
+
+  const extraBlocks=[
+    ["coarse_dirt","Coarse dirt","🟫",0x765536,0x8f6744,0x60432f,"ground"],
+    ["rooted_dirt","Rooted dirt","🟫",0x785b3b,0x967345,0x60472f,"ground"],
+    ["podzol","Podzol","🌲",0x5e4934,0x806243,0x4c392a,"ground"],
+    ["mycelium","Mycelium","🍄",0x756c75,0xa28f9e,0x554c55,"nature"],
+    ["mud","Mud","🟤",0x51443a,0x6d5948,0x3e352e,"ground"],
+    ["packed_mud","Packed mud","🟤",0x765943,0x9a7654,0x614633,"ground"],
+    ["red_sand","Red sand","🏜️",0xb95732,0xd98049,0x91462e,"ground"],
+    ["red_sandstone","Red sandstone","🧱",0xb65a38,0xd27a51,0x91462f,"ground"],
+    ["mossy_cobblestone","Mossy cobblestone","🪨",0x596950,0x728361,0x495744,"ground"],
+    ["granite","Granite","🪨",0x8c6355,0xa77a69,0x714f46,"ground"],
+    ["diorite","Diorite","🪨",0xbcbab3,0xe0ddd3,0x99978f,"ground"],
+    ["andesite","Andesite","🪨",0x777e7c,0x969b98,0x626866,"ground"],
+    ["deepslate","Deepslate","🪨",0x444a52,0x59616a,0x353b42,"ground"],
+    ["calcite","Calcite","⬜",0xd3d0c5,0xf0ede0,0xb4b1a7,"ground"],
+    ["dripstone","Dripstone","🪨",0x845d4c,0xb18466,0x684637,"ground"],
+    ["netherrack","Netherrack","🟥",0x873f3b,0xa9574d,0x69302f,"ground"],
+    ["basalt","Basalt","⬛",0x4e5051,0x6a6b68,0x383a3c,"ground"],
+    ["obsidian","Obsidian","🟪",0x28243b,0x403957,0x1d1b2c,"ground"],
+    ["snow_block","Snow block","❄️",0xcbdce1,0xf7ffff,0xb3c7cd,"ground"],
+    ["packed_ice","Packed ice","🧊",0x7eafc9,0xaad6e8,0x628fa7,"water",{transparent:true,opacity:.86,roughness:.2}],
+    ["blue_ice","Blue ice","🧊",0x4988bf,0x75b5e5,0x366b9a,"water",{transparent:true,opacity:.82,roughness:.12}],
+    ["tall_grass","Tall grass","🌾",0x55934b,0x79b957,0x3c773c,"nature",{shape:"plant"}],
+    ["fern","Fern","🌿",0x35794a,0x55a366,0x2c603b,"nature",{shape:"plant"}],
+    ["dead_bush","Dead bush","🪵",0x87643c,0xb18a51,0x65482e,"nature",{shape:"plant"}],
+    ["vine","Vines","🍃",0x3b8150,0x5da35c,0x2e653f,"nature",{shape:"plant"}],
+    ["bamboo_shoot","Bamboo shoot","🎋",0x729444,0xaac15d,0x587336,"nature",{shape:"plant"}],
+    ["sugar_cane","Sugar cane","🎋",0x7b9850,0xa8bd6b,0x637b40,"nature",{shape:"plant"}],
+    ["lily_pad","Lily pad","🪷",0x4a8c4b,0x6db85b,0x3b713e,"water",{shape:"flat"}],
+    ["seagrass","Seagrass","🌿",0x327f76,0x52ae96,0x28645e,"water",{shape:"plant"}],
+    ["coral_block","Coral block","🪸",0xd35f73,0xf18c8e,0xa6445a,"water"],
+    ["mangrove_roots","Mangrove roots","🌳",0x684c38,0x927050,0x533b2d,"wood"],
+    ["azalea","Azalea","🌿",0x4a8347,0x73a654,0x3b6d3b,"nature",{shape:"plant"}],
+    ["flowering_azalea","Flowering azalea","🌸",0x658b49,0x91ad59,0x4e713c,"nature",{shape:"plant"}],
+    ["small_dripleaf","Small dripleaf","🌿",0x4c8650,0x72af61,0x3c6d41,"nature",{shape:"plant"}],
+    ["big_dripleaf","Big dripleaf","🌿",0x3f824d,0x6aa95e,0x32683e,"nature",{shape:"plant"}],
+    ["glow_lichen","Glow lichen","✨",0x4b9b86,0x74c5a5,0x377866,"nature",{shape:"plant",transparent:true,opacity:.9}],
+    ["cave_vines","Cave vines","🍇",0x42884d,0x70aa51,0x356a3c,"nature",{shape:"plant"}],
+    ["melon","Melon","🍉",0x43834b,0x63a753,0x356b3c,"nature"],
+    ["hay_bale","Hay bale","🌾",0xb7993e,0xd7ba55,0x90762e,"nature"],
+    ["wheat","Wheat","🌾",0xc1993e,0xe1bd54,0x9b7930,"nature"],
+    ["carrots","Carrots","🥕",0xc96d32,0xe28b42,0x9a4f2b,"nature"],
+    ["potatoes","Potatoes","🥔",0x9d7646,0xc39b5c,0x795b39,"nature"],
+    ["beetroots","Beetroots","🍠",0x943b47,0xb8585d,0x742f3a,"nature"],
+    ["mangrove_propagule","Mangrove propagule","🌱",0x477949,0x76a55c,0x38643c,"nature",{shape:"plant",scale:.65}],
+    ["poppy","Poppy","🌺",0x478241,0x77a94e,0x396a3a,"nature",{shape:"flower",accentColor:0xd3423f}],
+    ["dandelion","Dandelion","🌼",0x568645,0x8bbd53,0x47703c,"nature",{shape:"flower",accentColor:0xf6d348}],
+    ["blue_orchid","Blue orchid","🪻",0x468448,0x77a753,0x386c3d,"nature",{shape:"flower",accentColor:0x689cdb}],
+    ["allium","Allium","🌸",0x568645,0x8bbd53,0x47703c,"nature",{shape:"flower",accentColor:0xa96cc8}],
+    ["azure_bluet","Azure bluet","🌼",0x568645,0x8bbd53,0x47703c,"nature",{shape:"flower",accentColor:0xe9dfc7}],
+    ["tulip","Tulip","🌷",0x568645,0x8bbd53,0x47703c,"nature",{shape:"flower",accentColor:0xe68563}],
+    ["sunflower","Sunflower","🌻",0x568645,0x8bbd53,0x47703c,"nature",{shape:"flower",accentColor:0xffcb43,scale:1.25}],
+    ["brown_mushroom","Brown mushroom","🍄",0x6f5b45,0x92734e,0x544334,"nature",{shape:"mushroom",accentColor:0x8e6b47}],
+    ["red_mushroom","Red mushroom","🍄",0x715c46,0x967750,0x544334,"nature",{shape:"mushroom",accentColor:0xc34b3e}]
+    ["azalea_leaves","Azalea leaves","🌿",0x58794a,0x83a95a,0x45633e,"nature"],
+    ["flowering_azalea_leaves","Flowering azalea leaves","🌸",0x667d49,0x93ad5c,0x50653e,"nature"],
+    ["azalea","Azalea","🌱",0x4e7a49,0x83a956,0x3a633a,"nature",{shape:"plant"}],
+    ["flowering_azalea","Flowering azalea","🌸",0x4e7a49,0x83a956,0x3a633a,"nature",{shape:"flower",accentColor:0xe6a1b8}],
+    ["moss_carpet","Moss carpet","🍀",0x4f8647,0x73a955,0x3a6b38,"nature",{shape:"flat"}],
+    ["spore_blossom","Spore blossom","🌸",0x57834a,0x7aa754,0x426d3d,"nature",{shape:"flower",accentColor:0xd88fb5}],
+    ["hanging_roots","Hanging roots","🌿",0x786447,0xa0835b,0x5e4935,"nature",{shape:"plant"}],
+    ["pink_petals","Pink petals","🌸",0x9d6680,0xd394b3,0x754d69,"nature",{shape:"flat"}],
+    ["small_dripleaf","Small dripleaf","🌿",0x408b58,0x6dc67a,0x326e49,"nature",{shape:"plant"}],
+    ["big_dripleaf","Big dripleaf","🍃",0x398153,0x61b96a,0x2c6542,"nature",{shape:"plant"}],
+    ["kelp","Kelp","🌊",0x277f6e,0x51ad82,0x1f6259,"water",{shape:"plant"}],
+    ["sea_pickle","Sea pickle","🪸",0x658c4d,0x91ad5b,0x4d713e,"water",{shape:"plant"}],
+    ["tube_coral","Tube coral","🪸",0x408dcc,0x67b3e6,0x326b9c,"water"],
+    ["brain_coral","Brain coral","🪸",0xd65c8b,0xf28bb1,0xa74770,"water"],
+    ["bubble_coral","Bubble coral","🪸",0xa94b9e,0xd16fbd,0x813b7e,"water"],
+    ["fire_coral","Fire coral","🪸",0xc84f35,0xec7651,0x993a2a,"water"],
+    ["horn_coral","Horn coral","🪸",0xd2a940,0xf0d168,0xa48231,"water"],
+    ["tube_coral_fan","Tube coral fan","🪸",0x408dcc,0x67b3e6,0x326b9c,"water",{shape:"flat"}],
+    ["brain_coral_fan","Brain coral fan","🪸",0xd65c8b,0xf28bb1,0xa74770,"water",{shape:"flat"}],
+    ["bubble_coral_fan","Bubble coral fan","🪸",0xa94b9e,0xd16fbd,0x813b7e,"water",{shape:"flat"}],
+    ["fire_coral_fan","Fire coral fan","🪸",0xc84f35,0xec7651,0x993a2a,"water",{shape:"flat"}],
+    ["horn_coral_fan","Horn coral fan","🪸",0xd2a940,0xf0d168,0xa48231,"water",{shape:"flat"}],
+    ["flowering_vines","Flowering vines","🌺",0x438246,0x76a94e,0x356b3c,"nature",{shape:"plant"}],
+    ["oak_leaves","Oak leaves","🍃",0x417a43,0x64a34b,0x315f38,"wood"]
+  ];
+  extraBlocks.forEach(([id,label,emoji,side,top,bottom,category,options])=>registerBlock(id,label,emoji,side,top,bottom,category,options||{}));
+
   let THREE=null,renderer=null,scene=null,camera=null,world=null,ground=null,raycaster=null,mouse=null;
-  let flowerStemGeometry=null,flowerPetalGeometry=null,flowerCenterGeometry=null;
+  let flowerStemGeometry=null,flowerPetalGeometry=null,flowerCenterGeometry=null,plantBladeGeometry=null,flatGeometry=null;
   let yaw=.72,pitch=.76,distance=18,drag=null,selectedType="grass",mode="place",buildCount=0,challengeClaimed=false;
   let blocks=new Map(),undoStack=[],materials={},blockGeometry=null,groundMaterial=null,flowerStemMaterial=null,flowerPetalMaterial=null,flowerCenterMaterial=null;
-  let mushroomStemMaterial=null,mushroomCapMaterial=null,cactusGeometry=null,mushroomStemGeometry=null,mushroomCapGeometry=null;
-  let worlds=[],activeWorldId="",saveAvailable=true,targetX=0,targetZ=0;
+  let mushroomStemMaterial=null,mushroomCapMaterial=null,cactusGeometry=null,mushroomStemGeometry=null,mushroomCapGeometry=null,accentMaterials={};
+  let worlds=[],activeWorldId="",saveAvailable=true,targetX=0,targetZ=0,activeCategory="all";
 
   const key=(x,y,z)=>x+","+y+","+z;
   function safeRead(keyName=legacyStorageKey){
@@ -73,6 +196,9 @@
       const top=new THREE.MeshStandardMaterial({color:info.top,roughness,transparent,opacity,depthWrite:!transparent});
       const bottom=new THREE.MeshStandardMaterial({color:info.bottom,roughness,transparent,opacity,depthWrite:!transparent});
       materials[type]=[side,side,top,bottom,side,side];
+      if(["plant","flat","flower","mushroom"].includes(info.shape)||type==="flower"||type==="mushroom"){
+        accentMaterials[type]=new THREE.MeshStandardMaterial({color:info.accentColor??(type==="flower"?0xe997b8:type==="mushroom"?0xb94e3d:info.top),roughness:.85,side:THREE.DoubleSide});
+      }
     });
     flowerStemMaterial=new THREE.MeshStandardMaterial({color:0x347645,roughness:.9});
     flowerPetalMaterial=new THREE.MeshStandardMaterial({color:0xe997b8,roughness:.82});
@@ -82,22 +208,24 @@
     groundMaterial=new THREE.MeshStandardMaterial({color:0xd7cfad,roughness:1});
   }
   function makeVisual(info){
-    const group=new THREE.Group();
+    const group=new THREE.Group(),cellKey=key(info.x,info.y,info.z),shape=info.shape||(info.type==="flower"?"flower":info.type==="mushroom"?"mushroom":"");
     group.position.set(info.x,info.y,info.z);
-    const baseType=info.type==="flower"?"grass":info.type==="mushroom"?"moss":info.type;
-    const baseGeometry=info.type==="cactus"?cactusGeometry:blockGeometry;
-    const base=new THREE.Mesh(baseGeometry,materials[baseType]);
-    base.position.y=.5;base.castShadow=true;base.receiveShadow=true;base.userData.ecoCell=key(info.x,info.y,info.z);group.add(base);
-    if(info.type==="flower"){
-      const stem=new THREE.Mesh(flowerStemGeometry,flowerStemMaterial);
-      stem.position.set(0,1.16,0);stem.userData.ecoCell=base.userData.ecoCell;group.add(stem);
-      const flower=new THREE.Group();flower.position.set(0,1.4,0);
-      const head=new THREE.Mesh(flowerPetalGeometry,flowerPetalMaterial);head.userData.ecoCell=base.userData.ecoCell;flower.add(head);
-      const center=new THREE.Mesh(flowerCenterGeometry,flowerCenterMaterial);center.position.y=.07;center.userData.ecoCell=base.userData.ecoCell;flower.add(center);
-      group.add(flower);
-    }else if(info.type==="mushroom"){
-      const stem=new THREE.Mesh(mushroomStemGeometry,mushroomStemMaterial);stem.position.set(0,.92,0);stem.userData.ecoCell=base.userData.ecoCell;group.add(stem);
-      const cap=new THREE.Mesh(mushroomCapGeometry,mushroomCapMaterial);cap.position.set(0,1.22,0);cap.userData.ecoCell=base.userData.ecoCell;group.add(cap);
+    const addPart=(mesh)=>{mesh.userData.ecoCell=cellKey;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;};
+    if(shape==="plant"){
+      [Math.PI/4,-Math.PI/4].forEach(rotation=>{const blade=addPart(new THREE.Mesh(plantBladeGeometry,accentMaterials[info.type]));blade.position.y=.52;blade.rotation.y=rotation;});
+    }else if(shape==="flat"){
+      const flat=addPart(new THREE.Mesh(flatGeometry,accentMaterials[info.type]));flat.position.y=.055;
+    }else if(shape==="flower"){
+      const stem=addPart(new THREE.Mesh(flowerStemGeometry,flowerStemMaterial));stem.position.y=.22;
+      const petals=addPart(new THREE.Mesh(flowerPetalGeometry,accentMaterials[info.type]||flowerPetalMaterial));petals.position.y=.78;
+      const center=addPart(new THREE.Mesh(flowerCenterGeometry,flowerCenterMaterial));center.position.y=.86;
+    }else if(shape==="mushroom"){
+      const stem=addPart(new THREE.Mesh(mushroomStemGeometry,mushroomStemMaterial));stem.position.y=.18;
+      const cap=addPart(new THREE.Mesh(mushroomCapGeometry,accentMaterials[info.type]||mushroomCapMaterial));cap.position.y=.44;
+    }else{
+      const baseType=info.type==="cactus"?"cactus":info.type;
+      const base=addPart(new THREE.Mesh(info.type==="cactus"?cactusGeometry:blockGeometry,materials[baseType]));
+      base.position.y=.5;
     }
     return group;
   }
@@ -284,10 +412,15 @@
     if(!window.confirm("Reset "+currentWorldName()+" to the starter island? Its current design will be replaced."))return;
     undoStack=[];starterWorld();writeSave();render();updateStatus(currentWorldName()+" reset to its starter island.");
   }
+  function selectCategory(category){
+    activeCategory=category;
+    categoryNode?.querySelectorAll("[data-eco-category]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.ecoCategory===category)));
+    addPalette();
+  }
   function addPalette(){
     if(!paletteNode)return;
     paletteNode.replaceChildren();
-    Object.entries(blockTypes).forEach(([type,info])=>{
+    Object.entries(blockTypes).filter(([,info])=>activeCategory==="all"||info.category===activeCategory).forEach(([type,info])=>{
       const button=document.createElement("button");
       button.type="button";button.className="eco-block-button";button.dataset.block=type;button.setAttribute("aria-pressed",String(type===selectedType));
       const swatch=document.createElement("span");swatch.className="eco-block-swatch";swatch.style.backgroundColor=info.swatch;swatch.setAttribute("aria-hidden","true");
@@ -302,7 +435,7 @@
     renderer.setClearColor(0xbfe4eb,1);
     renderer.outputColorSpace=THREE.SRGBColorSpace;
     scene=new THREE.Scene();scene.background=new THREE.Color(0xbfe4eb);
-    camera=new THREE.PerspectiveCamera(38,1,.1,100);
+    camera=new THREE.PerspectiveCamera(38,1,.1,700);
     raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
     const skyLight=new THREE.HemisphereLight(0xeaf7ff,0x6f6347,1.8);scene.add(skyLight);
     const sunlight=new THREE.DirectionalLight(0xfff3d5,2.3);sunlight.position.set(-5,10,7);scene.add(sunlight);
@@ -314,9 +447,12 @@
     cactusGeometry=new THREE.BoxGeometry(.58,1,.58);
     mushroomStemGeometry=new THREE.BoxGeometry(.16,.32,.16);
     mushroomCapGeometry=new THREE.BoxGeometry(.55,.22,.55);
-    ground=new THREE.Mesh(new THREE.PlaneGeometry(65,65),groundMaterial);ground.rotation.x=-Math.PI/2;ground.position.y=-.53;ground.userData.ground=true;scene.add(ground);
-    const grid=new THREE.GridHelper(65,65,0x71846a,0xaebc91);grid.position.y=-.515;scene.add(grid);
+    plantBladeGeometry=new THREE.PlaneGeometry(.68,1);
+    flatGeometry=new THREE.CylinderGeometry(.42,.42,.08,8);
+    ground=new THREE.Mesh(new THREE.PlaneGeometry(257,257),groundMaterial);ground.rotation.x=-Math.PI/2;ground.position.y=-.53;ground.userData.ground=true;scene.add(ground);
+    const grid=new THREE.GridHelper(257,257,0x71846a,0xaebc91);grid.position.y=-.515;scene.add(grid);
     world=new THREE.Group();scene.add(world);
+    categoryNode?.querySelectorAll("[data-eco-category]").forEach(button=>button.addEventListener("click",()=>selectCategory(button.dataset.ecoCategory)));
     aimCamera();loadWorld();addPalette();fit();
     new ResizeObserver(fit).observe(stage);
     loadingNode.hidden=true;fallbackNode.hidden=true;
@@ -334,7 +470,7 @@
     });
     canvas.addEventListener("pointerup",event=>{const tap=drag&&!drag.moved&&!drag.pan;drag=null;if(tap)pick(event);});
     canvas.addEventListener("pointercancel",()=>{drag=null;});
-    canvas.addEventListener("wheel",event=>{event.preventDefault();distance=Math.max(9,Math.min(60,distance+event.deltaY*.018));aimCamera();render();},{passive:false});
+    canvas.addEventListener("wheel",event=>{event.preventDefault();distance=Math.max(9,Math.min(220,distance+event.deltaY*.018));aimCamera();render();},{passive:false});
     canvas.addEventListener("contextmenu",event=>event.preventDefault());
     document.getElementById("ecoPlaceMode")?.addEventListener("click",()=>selectMode("place"));
     document.getElementById("ecoRemoveMode")?.addEventListener("click",()=>selectMode("remove"));
