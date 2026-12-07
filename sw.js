@@ -1,5 +1,5 @@
 const BASE = new URL(".", self.location).pathname;
-const CACHE = "biobot-shell-v42";
+const CACHE = "biobot-shell-v43";
 const SHELL = [
   BASE,
   BASE + "index.html",
@@ -33,7 +33,7 @@ const SHELL = [
   BASE + "minigames.js",
   BASE + "minigames.js?v=minigames-collection-1",
   BASE + "minigames.js?v=sitewide-conservation-1",
-  BASE + "eco-builder.js?v=eco-builder-3",
+  BASE + "eco-builder.js?v=eco-builder-4",
   BASE + "minigames.js?v=rescue-round-v3",
   BASE + "bio-city.js",
   BASE + "battle-3d.js",
