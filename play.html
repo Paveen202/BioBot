@@ -63,6 +63,11 @@ body.battle-screen-active{overflow:hidden}body.battle-screen-active .site-header
 </style>
 <style id="eco-world-builder-styles">
 #ecoBuilderPanel .eco-builder-toolbar{margin:22px 0 14px}
+#ecoBuilderPanel .eco-world-select-row{display:grid;grid-template-columns:minmax(180px,240px) auto minmax(180px,1fr);align-items:end;gap:10px;margin:18px 0 20px}
+#ecoBuilderPanel .eco-world-picker{display:grid;gap:5px;color:var(--muted);font-size:.72rem;font-weight:800}
+#ecoBuilderPanel .eco-world-picker select{min-height:42px;padding:8px 11px;border:1px solid #d8e1d5;border-radius:9px;background:#fffefa;color:var(--ink);font:600 .78rem var(--sans)}
+#ecoBuilderPanel .eco-new-world{min-height:42px;white-space:nowrap}
+#ecoBuilderPanel .eco-world-save-note{margin:0;color:var(--muted);font-size:.71rem}
 #ecoBuilderPanel .eco-builder-label{margin:0 0 9px;color:var(--muted);font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
 #ecoBuilderPanel .eco-block-palette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #ecoBuilderPanel .eco-block-button{min-height:48px;display:flex;align-items:center;gap:9px;padding:7px 10px;border:1px solid #dce3d7;border-radius:10px;background:#fffefa;color:var(--ink);font:700 .75rem var(--sans);text-align:left;cursor:pointer}
@@ -86,7 +91,7 @@ body.battle-screen-active{overflow:hidden}body.battle-screen-active .site-header
 #ecoBuilderPanel .eco-challenge-progress{display:grid;gap:6px;color:var(--green-dark);font-size:.72rem;font-weight:800}
 #ecoBuilderPanel .eco-challenge-progress progress{width:100%;height:13px;accent-color:var(--green)}
 #ecoBuilderPanel .eco-world-accessibility{margin:8px 0 0;color:var(--muted);font-size:.7rem}
-@media(max-width:720px){#ecoBuilderPanel .eco-block-palette{grid-template-columns:repeat(2,minmax(0,1fr))}#ecoBuilderPanel .eco-challenge-card{grid-template-columns:1fr}#ecoBuilderPanel .eco-world-stage{height:390px;min-height:330px}#ecoBuilderPanel .eco-world-hint{left:8px;right:8px;text-align:center}}
+@media(max-width:720px){#ecoBuilderPanel .eco-block-palette{grid-template-columns:repeat(2,minmax(0,1fr))}#ecoBuilderPanel .eco-challenge-card{grid-template-columns:1fr}#ecoBuilderPanel .eco-world-stage{height:390px;min-height:330px}#ecoBuilderPanel .eco-world-select-row{grid-template-columns:minmax(0,1fr) auto}#ecoBuilderPanel .eco-world-save-note{grid-column:1/-1}#ecoBuilderPanel .eco-world-hint{left:8px;right:8px;text-align:center}}
 </style>
 </head><body>
 <header class="site-header"><a class="brand" href="index.html" aria-label="BioBot home"><span class="brand-mark" aria-hidden="true">✳</span><span>biobot</span></a><nav class="main-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="floaunapedia.html">Floaunapedia</a><a href="play.html#minigames" aria-current="page">Play</a><a href="conservation.html#tips">Conservation</a><a href="settings.html">Settings</a></nav></header>
@@ -146,6 +151,11 @@ body.battle-screen-active{overflow:hidden}body.battle-screen-active .site-header
     </section>
     <section class="game-panel" id="ecoBuilderPanel" role="tabpanel" aria-labelledby="ecoBuilderTab" hidden>
       <div class="panel-heading"><div><p class="game-number">WILDSCAPE · CREATIVE MODE</p><h2>Build your wildscape</h2><p>Shape a blocky world for plants, water, and wildlife. Build with unlimited blocks—your design saves on this device.</p></div></div>
+      <div class="eco-world-select-row">
+        <label class="eco-world-picker" for="ecoWorldSelect">Your worlds<select id="ecoWorldSelect" aria-label="Choose a Wildscape world"></select></label>
+        <button class="button button-light eco-new-world" id="ecoCreateWorld" type="button">＋ New world</button>
+        <p class="eco-world-save-note">Create separate worlds. Every block type has unlimited supply, and each world saves on this device.</p>
+      </div>
       <div class="eco-builder-toolbar"><p class="eco-builder-label">Choose a block</p><div class="eco-block-palette" id="ecoBlockPalette" role="group" aria-label="Block palette"></div></div>
       <div class="eco-world-actions">
         <div class="eco-world-modes" role="group" aria-label="Build mode">
@@ -160,7 +170,7 @@ body.battle-screen-active{overflow:hidden}body.battle-screen-active .site-header
       </div>
       <div class="eco-world-stage" id="ecoWorldStage">
         <canvas id="ecoWorldCanvas" aria-label="Interactive 3D block world"></canvas>
-        <p class="eco-world-hint">Tap a block face to build · drag to turn the world · scroll to zoom</p>
+        <p class="eco-world-hint">Tap a block face to build · drag to turn · Shift + drag to move · scroll to zoom</p>
         <p class="eco-world-loading" id="ecoWorldLoading">Loading your 3D world…</p>
         <p class="eco-world-fallback" id="ecoWorldFallback" hidden>The 3D scene could not load. Check your internet connection, then reload Play.</p>
       </div>
@@ -168,7 +178,7 @@ body.battle-screen-active{overflow:hidden}body.battle-screen-active .site-header
         <div><p class="game-number">WILDSCAPE CHALLENGE</p><h3>Grow your wildscape</h3><p id="ecoBuildChallenge">Place 12 blocks to grow your world and complete the habitat challenge. Your design saves on this device.</p></div>
         <div class="eco-challenge-progress"><progress id="ecoBuildProgressBar" max="12" value="0" aria-label="Habitat challenge progress"></progress><span id="ecoBuildProgress">0 / 12 blocks placed</span></div>
       </div>
-      <p class="eco-world-accessibility">On a touchscreen, tap to build and drag to rotate. On a computer, click to build, drag to rotate, and scroll to zoom.</p>
+      <p class="eco-world-accessibility">On a touchscreen, tap to build and drag to rotate. On a computer, click to build, drag to rotate, hold Shift and drag to move around, and scroll to zoom.</p>
     </section>
     <p class="games-backlink"><a class="text-link" href="index.html">← Back to BioBot</a><a class="text-link" href="floaunapedia.html">Explore Floaunapedia →</a></p>
   </div></section>
@@ -181,7 +191,7 @@ body.battle-screen-active{overflow:hidden}body.battle-screen-active .site-header
 <p class="games-backlink"><a class="text-link" href="play.html#minigames">← Play more BioBot minigames</a><a class="text-link" href="floaunapedia.html">Explore Floaunapedia →</a></p></div></section>
 <section class="app-section-panel" id="merchandiseView" role="tabpanel" aria-labelledby="merchandiseTab" hidden><div class="standalone-main biocity-main"><div class="shop-heading"><div><p class="eyebrow">Bio City · Wildlife gear</p><h1>Merchandise</h1><p>Browse 63 virtual outfits, accessories, and effects for your Bio City animals. Every purchase uses Bio points only—no real-money purchases.</p></div><div class="shop-balance">✳ <span id="shopPoints">0</span> Bio points</div></div><div class="merch-filters" id="merchFilters" role="group" aria-label="Filter merchandise"></div><div class="merch-page-grid" id="merchandiseGrid" aria-live="polite"></div><p class="settings-status" id="merchStatus" role="status"></p><footer class="site-footer"><a href="play.html#city">Return to Bio City →</a></footer></div></section>
 </main>
-<script src="iucn-animals-1000.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="bio-city-catalog.js"></script><script src="merch-catalog.js?v=wardrobe-1"></script><script>window.BIOBOT_CITY_CATALOG=window.BIOBOT_CITY_CATALOG_DATA||[];</script><script src="profile.js"></script><script src="custom-background.js"></script><script src="settings.js"></script><script src="minigames.js?v=sitewide-conservation-1"></script><script src="eco-builder.js?v=eco-builder-1"></script><script src="merchandise.js?v=wardrobe-1"></script><script src="bio-city.js?v=biocity-battle-8"></script><script src="battle-3d.js"></script><script src="conservation-toolkit.js?v=sitewide-conservation-1"></script>
+<script src="iucn-animals-1000.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="bio-city-catalog.js"></script><script src="merch-catalog.js?v=wardrobe-1"></script><script>window.BIOBOT_CITY_CATALOG=window.BIOBOT_CITY_CATALOG_DATA||[];</script><script src="profile.js"></script><script src="custom-background.js"></script><script src="settings.js"></script><script src="minigames.js?v=sitewide-conservation-1"></script><script src="eco-builder.js?v=eco-builder-2"></script><script src="merchandise.js?v=wardrobe-1"></script><script src="bio-city.js?v=biocity-battle-8"></script><script src="battle-3d.js"></script><script src="conservation-toolkit.js?v=sitewide-conservation-1"></script>
 <script>
 (()=>{const tabs=[...document.querySelectorAll('[data-play-tab],#minigamesTab,#cityTab,#merchandiseTab')],panels=[document.getElementById('minigamesView'),document.getElementById('cityView'),document.getElementById('merchandiseView')];const names=['minigames','city','merchandise'];function select(view,updateHash){const i=names.indexOf(view);if(i<0)return;tabs.forEach((tab,n)=>{tab.setAttribute('aria-selected',String(n===i));tab.tabIndex=n===i?0:-1;});panels.forEach((panel,n)=>panel.hidden=n!==i);if(updateHash)history.replaceState(null,'','#'+view);}function route(){const id=decodeURIComponent(location.hash.slice(1));const query=new URLSearchParams(location.search);let view=query.get('battle')==='1'||id==='city'||id==='battleScreen'?'city':id==='merchandise'||id==='shop'?'merchandise':'minigames';select(view,false);const targetId=id.startsWith('minigames-')?id.slice(10):id;const target=document.getElementById(targetId);if(view==='minigames'&&target?.classList.contains('game-panel')){const internal=document.querySelector('.game-tab[aria-controls="'+targetId+'"]');internal?.click();requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));}else if(view==='city'&&target)requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));}tabs.forEach((tab,i)=>{tab.addEventListener('click',()=>select(names[i],true));tab.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?2:(i+(e.key==='ArrowRight'?1:2))%3;tabs[n].focus();select(names[n],true);}});});window.addEventListener('hashchange',route);route();})();</script>
-<script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=40",{updateViaCache:"none"}).catch(()=>{}));</script></body></html>
+<script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=41",{updateViaCache:"none"}).catch(()=>{}));</script></body></html>
