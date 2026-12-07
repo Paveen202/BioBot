@@ -169,7 +169,7 @@
   let yaw=.72,pitch=.76,distance=18,drag=null,selectedType="grass",mode="place",buildCount=0,challengeClaimed=false;
   let blocks=new Map(),undoStack=[],materials={},blockGeometry=null,groundMaterial=null,flowerStemMaterial=null,flowerPetalMaterial=null,flowerCenterMaterial=null;
   let mushroomStemMaterial=null,mushroomCapMaterial=null,cactusGeometry=null,mushroomStemGeometry=null,mushroomCapGeometry=null,accentMaterials={};
-  let worlds=[],activeWorldId="",saveAvailable=true,targetX=0,targetZ=0,activeCategory="all";
+  let worlds=[],activeWorldId="",saveAvailable=true,targetX=0,targetZ=0,activeCategory="all",builderReady=false;
 
   const key=(x,y,z)=>x+","+y+","+z;
   function safeRead(keyName=legacyStorageKey){
@@ -185,6 +185,14 @@
       localStorage.setItem(worldsKey,JSON.stringify({version:1,activeWorldId,worlds:savedWorlds}));
       localStorage.setItem(activeWorldKey,activeWorldId);
       if(active)localStorage.setItem(legacyStorageKey,JSON.stringify({version:1,buildCount,blocks:active.blocks}));
+      saveAvailable=true;return true;
+    }catch{saveAvailable=false;return false}
+  }
+  function writeWorldIndex(){
+    try{
+      const savedWorlds=worlds.map(item=>({id:item.id,name:item.name,buildCount:item.buildCount,blocks:Array.isArray(item.blocks)?item.blocks:[]}));
+      localStorage.setItem(worldsKey,JSON.stringify({version:1,activeWorldId,worlds:savedWorlds}));
+      localStorage.setItem(activeWorldKey,activeWorldId);
       saveAvailable=true;return true;
     }catch{saveAvailable=false;return false}
   }
@@ -280,7 +288,7 @@
     });
     worldSelect.value=activeWorldId;
   }
-  function loadWorld(){
+  function loadWorldList(){
     const savedSet=safeRead(worldsKey);
     const savedList=Array.isArray(savedSet?.worlds)?savedSet.worlds:[];
     worlds=savedList.map(normalizeWorld).filter(Boolean);
@@ -291,6 +299,9 @@
     let remembered="";
     try{remembered=localStorage.getItem(activeWorldKey)||savedSet?.activeWorldId||""}catch{}
     activeWorldId=worlds.some(item=>item.id===remembered)?remembered:worlds[0].id;
+  }
+  function loadWorld(){
+    loadWorldList();
     loadWorldData(currentWorld());
     renderWorldSelect();
     try{challengeClaimed=localStorage.getItem(claimKey)==="yes"}catch{challengeClaimed=false}
@@ -301,6 +312,16 @@
     writeSave();activeWorldId=id;undoStack=[];loadWorldData(currentWorld());renderWorldSelect();writeSave();render();updateStatus(currentWorldName()+" loaded · "+blocks.size+" blocks");
   }
   function createWorld(){
+    if(!builderReady){
+      if(!worlds.length)loadWorldList();
+      let number=1;while(worlds.some(item=>item.name==="Wildscape "+number))number++;
+      const id="wildscape-"+Date.now()+"-"+Math.floor(Math.random()*100000);
+      const fresh={id,name:"Wildscape "+number,buildCount:0,blocks:starterBlockList()};
+      worlds.push(fresh);activeWorldId=id;renderWorldSelect();
+      const saved=writeWorldIndex();
+      updateStatus(saved?fresh.name+" created and selected · the 3D scene is loading":fresh.name+" created for this session · this device could not save it");
+      return;
+    }
     writeSave();
     let number=1;while(worlds.some(item=>item.name==="Wildscape "+number))number++;
     const id="wildscape-"+Date.now()+"-"+Math.floor(Math.random()*100000);
@@ -476,11 +497,14 @@
     document.getElementById("ecoRemoveMode")?.addEventListener("click",()=>selectMode("remove"));
     document.getElementById("ecoUndo")?.addEventListener("click",undo);
     document.getElementById("ecoReset")?.addEventListener("click",resetWorld);
-    worldSelect?.addEventListener("change",()=>switchWorld(worldSelect.value));
-    newWorldButton?.addEventListener("click",createWorld);
     window.addEventListener("resize",fit);
-    render();selectMode("place");
+    builderReady=true;render();selectMode("place");
   }
+  newWorldButton?.addEventListener("click",createWorld);
+  worldSelect?.addEventListener("change",()=>{
+    if(builderReady){switchWorld(worldSelect.value);return;}
+    if(worlds.some(item=>item.id===worldSelect.value)){activeWorldId=worldSelect.value;writeWorldIndex();updateStatus(currentWorldName()+" selected · the 3D scene is loading");}
+  });
   addPalette();
   import("https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js").then(setup).catch(()=>{
     if(loadingNode)loadingNode.hidden=true;
