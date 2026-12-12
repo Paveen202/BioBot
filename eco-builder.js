@@ -48,6 +48,7 @@
   }
   const groundIds=new Set(["grass","soil","stone","cobblestone","brick","sand","gravel","clay","glass","snow"]);
   const waterIds=new Set(["water","ice"]);
+  const quickPickIds=new Set(["grass","water","wood","leaves","flower","stone"]);
   Object.entries(blockTypes).forEach(([id,info])=>{
     info.category=id==="wood"||id==="planks"||id==="birch"||id==="leaves"?"wood":waterIds.has(id)?"water":groundIds.has(id)?"ground":"nature";
   });
@@ -135,7 +136,7 @@
     ["tulip","Tulip","🌷",0x568645,0x8bbd53,0x47703c,"nature",{shape:"flower",accentColor:0xe68563}],
     ["sunflower","Sunflower","🌻",0x568645,0x8bbd53,0x47703c,"nature",{shape:"flower",accentColor:0xffcb43,scale:1.25}],
     ["brown_mushroom","Brown mushroom","🍄",0x6f5b45,0x92734e,0x544334,"nature",{shape:"mushroom",accentColor:0x8e6b47}],
-    ["red_mushroom","Red mushroom","🍄",0x715c46,0x967750,0x544334,"nature",{shape:"mushroom",accentColor:0xc34b3e}]
+    ["red_mushroom","Red mushroom","🍄",0x715c46,0x967750,0x544334,"nature",{shape:"mushroom",accentColor:0xc34b3e}],
     ["azalea_leaves","Azalea leaves","🌿",0x58794a,0x83a95a,0x45633e,"nature"],
     ["flowering_azalea_leaves","Flowering azalea leaves","🌸",0x667d49,0x93ad5c,0x50653e,"nature"],
     ["azalea","Azalea","🌱",0x4e7a49,0x83a956,0x3a633a,"nature",{shape:"plant"}],
@@ -168,7 +169,7 @@
   let yaw=.72,pitch=.76,distance=18,drag=null,selectedType="grass",mode="place",buildCount=0,challengeClaimed=false;
   let blocks=new Map(),undoStack=[],materials={},blockGeometry=null,groundMaterial=null,flowerStemMaterial=null,flowerPetalMaterial=null,flowerCenterMaterial=null;
   let mushroomStemMaterial=null,mushroomCapMaterial=null,cactusGeometry=null,mushroomStemGeometry=null,mushroomCapGeometry=null,accentMaterials={};
-  let worlds=[],activeWorldId="",saveAvailable=true,targetX=0,targetZ=0,activeCategory="all",builderReady=false;
+  let worlds=[],activeWorldId="",saveAvailable=true,targetX=0,targetZ=0,activeCategory="quick",builderReady=false;
 
   const key=(x,y,z)=>x+","+y+","+z;
   function safeRead(keyName=legacyStorageKey){
@@ -440,7 +441,7 @@
   function addPalette(){
     if(!paletteNode)return;
     paletteNode.replaceChildren();
-    Object.entries(blockTypes).filter(([,info])=>activeCategory==="all"||info.category===activeCategory).forEach(([type,info])=>{
+    Object.entries(blockTypes).filter(([type,info])=>activeCategory==="all"||(activeCategory==="quick"?quickPickIds.has(type):info.category===activeCategory)).forEach(([type,info])=>{
       const button=document.createElement("button");
       button.type="button";button.className="eco-block-button";button.dataset.block=type;button.setAttribute("aria-pressed",String(type===selectedType));
       const swatch=document.createElement("span");swatch.className="eco-block-swatch";swatch.style.backgroundColor=info.swatch;swatch.setAttribute("aria-hidden","true");
