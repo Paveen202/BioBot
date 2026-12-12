@@ -464,7 +464,9 @@
     render();
   }
   function aimCamera(){
-    const targetY=4;
+    const active=currentWorld();
+    const surfaceY=terrainHeight(Math.round(targetX),Math.round(targetZ),active?.seed||1337);
+    const targetY=Math.max(4,surfaceY+2.5);
     const horizontal=distance*Math.cos(pitch);
     camera.position.set(targetX+Math.sin(yaw)*horizontal,targetY+distance*Math.sin(pitch),targetZ+Math.cos(yaw)*horizontal);
     camera.lookAt(targetX,targetY,targetZ);
