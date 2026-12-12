@@ -4,7 +4,6 @@
   if(!stage||!canvas)return;
   const paletteNode=document.getElementById("ecoBlockPalette");
   const categoryNode=document.getElementById("ecoBlockCategories");
-  const categoryNode=document.getElementById("ecoBlockCategories");
   const statusNode=document.getElementById("ecoWorldStatus");
   const loadingNode=document.getElementById("ecoWorldLoading");
   const fallbackNode=document.getElementById("ecoWorldFallback");
