@@ -1,6 +1,6 @@
 {
   "id": "./",
-  "name": "BioBot — Animalpedia & Minigames",
+  "name": "BioBot",
   "short_name": "BioBot",
   "description": "Explore animal species, IUCN Red List stories, and wildlife minigames.",
   "start_url": "./index.html",
@@ -9,6 +9,11 @@
   "background_color": "#f5f4ec",
   "theme_color": "#f5f4ec",
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }
