@@ -301,28 +301,57 @@
   function rebuildTerrainMeshes(){
     if(!world||!THREE)return;
     terrainMeshes.forEach(mesh=>world.remove(mesh));terrainMeshes=[];
-    const groups=new Map();
+    const groups=new Map(),columns=new Map(),mergeable=new Set(["grass","soil","stone","sand","snow","water"]);
     blocks.forEach(record=>{
       if(!record.generated)return;
       const info=blockTypes[record.type];
       if(info.shape||record.type==="flower"||record.type==="mushroom"){
         record.mesh=makeVisual(record);world.add(record.mesh);terrainMeshes.push(record.mesh);return;
       }
-      if(!groups.has(record.type))groups.set(record.type,[]);
-      groups.get(record.type).push(record);
+      if(mergeable.has(record.type)){
+        const columnKey=record.x+","+record.z;
+        if(!columns.has(columnKey))columns.set(columnKey,[]);
+        columns.get(columnKey).push(record);
+      }else{
+        if(!groups.has(record.type))groups.set(record.type,[]);
+        groups.get(record.type).push({...record,height:1});
+      }
     });
-    const matrix=new THREE.Matrix4();
+    columns.forEach(records=>{
+      records.sort((a,b)=>a.y-b.y);
+      let start=0;
+      while(start<records.length){
+        let end=start+1;
+        while(end<records.length&&records[end].type===records[start].type&&records[end].y===records[end-1].y+1)end++;
+        const record=records[start],segment={x:record.x,y:record.y,z:record.z,type:record.type,height:end-start};
+        if(!groups.has(segment.type))groups.set(segment.type,[]);
+        groups.get(segment.type).push(segment);
+        start=end;
+      }
+    });
+    const matrix=new THREE.Matrix4(),position=new THREE.Vector3(),rotation=new THREE.Quaternion(),scale=new THREE.Vector3();
     groups.forEach((records,type)=>{
       const mesh=new THREE.InstancedMesh(blockGeometry,materials[type],records.length);
-      const cells=[];
+      const cells=[],segments=[];
       records.forEach((record,index)=>{
-        matrix.makeTranslation(record.x,record.y+.5,record.z);
-        mesh.setMatrixAt(index,matrix);cells.push(key(record.x,record.y,record.z));
+        const height=record.height||1;
+        position.set(record.x,record.y+height/2,record.z);scale.set(1,height,1);
+        matrix.compose(position,rotation,scale);mesh.setMatrixAt(index,matrix);
+        cells.push(key(record.x,record.y,record.z));
+        segments.push({x:record.x,y:record.y,z:record.z,height});
       });
-      mesh.instanceMatrix.needsUpdate=true;mesh.userData.ecoCells=cells;mesh.userData.ecoTerrain=true;
+      mesh.instanceMatrix.needsUpdate=true;mesh.userData.ecoCells=cells;mesh.userData.ecoSegments=segments;mesh.userData.ecoTerrain=true;
       mesh.computeBoundingSphere();mesh.castShadow=false;mesh.receiveShadow=false;
       world.add(mesh);terrainMeshes.push(mesh);
     });
+  }
+  function terrainCellAtHit(object,instanceId,point){
+    const segment=object.userData.ecoSegments?.[instanceId];
+    if(segment){
+      const y=Math.max(segment.y,Math.min(segment.y+segment.height-1,Math.floor(point.y)));
+      return key(segment.x,y,segment.z);
+    }
+    return object.userData.ecoCell||object.userData.ecoCells?.[instanceId]||"";
   }
   function generateTerrainChunk(cx,cz){
     const chunkId=cx+","+cz,seed=currentWorld()?.seed||1337,startX=cx*CHUNK_SIZE,startZ=cz*CHUNK_SIZE;
@@ -534,13 +563,13 @@
     mouse.x=((event.clientX-rect.left)/rect.width)*2-1;
     mouse.y=-((event.clientY-rect.top)/rect.height)*2+1;
     raycaster.setFromCamera(mouse,camera);
-    const hit=raycaster.intersectObjects(world.children,true).find(item=>item.object.userData.ecoCell||(item.object.userData.ecoCells&&Number.isInteger(item.instanceId)));
+    const hit=raycaster.intersectObjects(world.children,true).find(item=>item.object.userData.ecoCell||((item.object.userData.ecoCells||item.object.userData.ecoSegments)&&Number.isInteger(item.instanceId)));
     if(mode==="remove"){
       if(!hit){updateStatus("Tap a block to remove it.");return;}
       removePlayerBlock(hit.object.userData.ecoCell||hit.object.userData.ecoCells[hit.instanceId]);return;
     }
     if(hit){
-      const cellKey=hit.object.userData.ecoCell||hit.object.userData.ecoCells[hit.instanceId];
+      const cellKey=terrainCellAtHit(hit.object,hit.instanceId,hit.point);
       const [x,y,z]=cellKey.split(",").map(Number);
       const normal=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
       const face=dominantFace(normal);
@@ -572,7 +601,7 @@
   }
   function setup(three){
     THREE=three;
-    renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"low-power"});
+    renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:"low-power"});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));
     renderer.setClearColor(0xbfe4eb,1);
     renderer.outputColorSpace=THREE.SRGBColorSpace;
